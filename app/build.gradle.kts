@@ -1,6 +1,26 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+}
+
+val ciKeystore = layout.buildDirectory.file("ci-debug.keystore")
+
+val prepareCiKeystore = tasks.register("prepareCiKeystore") {
+    val source = file("debug.keystore.b64")
+    val output = ciKeystore
+    inputs.file(source)
+    outputs.file(output)
+    doLast {
+        val out = output.get().asFile
+        out.parentFile.mkdirs()
+        out.writeBytes(Base64.getDecoder().decode(source.readText().trim()))
+    }
+}
+
+tasks.named("preBuild").configure {
+    dependsOn(prepareCiKeystore)
 }
 
 android {
@@ -9,15 +29,30 @@ android {
 
     defaultConfig {
         applicationId = "com.carlauncher"
-        minSdk = 28
-        targetSdk = 32
-        versionCode = 1
-        versionName = "0.1"
+        minSdk = 21
+        targetSdk = 28
+        versionCode = 2
+        versionName = "0.2"
+    }
+
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file(ciKeystore)
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+            enableV1Signing = true
+            enableV2Signing = true
+        }
     }
 
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("debug")
+        }
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 
