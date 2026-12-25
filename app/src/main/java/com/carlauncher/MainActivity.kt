@@ -6,22 +6,17 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
 import com.carlauncher.config.BackgroundConfig
 import com.carlauncher.config.ConfigManager
+import com.carlauncher.ui.home.HomeScreen
 import com.carlauncher.ui.settings.ThemeEditorScreen
 import com.carlauncher.ui.theme.toComposeColor
 
@@ -54,35 +49,29 @@ class MainActivity : ComponentActivity() {
             }
 
             MaterialTheme {
-                if (showEditor) {
-                    ThemeEditorScreen(
-                        configManager = configManager,
-                        onBack = {
-                            config = configManager.getConfig()
-                            showEditor = false
-                        }
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(brush)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Color.Black.copy(alpha = bg.dimAmount))
                     )
-                } else {
-                    Surface(modifier = Modifier.fillMaxSize()) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(brush)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .background(Color.Black.copy(alpha = bg.dimAmount))
-                            )
-                            Button(
-                                onClick = { showEditor = true },
-                                modifier = Modifier
-                                    .align(Alignment.BottomEnd)
-                                    .padding(24.dp)
-                            ) {
-                                Text("Temă și fundal")
+                    if (showEditor) {
+                        ThemeEditorScreen(
+                            configManager = configManager,
+                            onBack = {
+                                config = configManager.getConfig()
+                                showEditor = false
                             }
-                        }
+                        )
+                    } else {
+                        HomeScreen(
+                            config = config,
+                            onOpenTheme = { showEditor = true }
+                        )
                     }
                 }
             }
