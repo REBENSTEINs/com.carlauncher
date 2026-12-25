@@ -32,33 +32,16 @@ class MainActivity : ComponentActivity() {
 
             val brush = when (bg.type) {
                 BackgroundConfig.BgType.SOLID ->
-                    Brush.verticalGradient(
-                        listOf(bg.solidColor.toComposeColor(), bg.solidColor.toComposeColor())
-                    )
+                    Brush.verticalGradient(listOf(bg.solidColor.toComposeColor(), bg.solidColor.toComposeColor()))
                 BackgroundConfig.BgType.GRADIENT ->
-                    Brush.verticalGradient(
-                        listOf(bg.gradientStart.toComposeColor(), bg.gradientEnd.toComposeColor())
-                    )
+                    Brush.verticalGradient(listOf(bg.gradientStart.toComposeColor(), bg.gradientEnd.toComposeColor()))
                 BackgroundConfig.BgType.IMAGE ->
-                    Brush.verticalGradient(
-                        listOf(
-                            theme.backgroundColor.toComposeColor(),
-                            theme.backgroundColor.toComposeColor()
-                        )
-                    )
+                    Brush.verticalGradient(listOf(theme.backgroundColor.toComposeColor(), theme.backgroundColor.toComposeColor()))
             }
 
             MaterialTheme {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(brush)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(Color.Black.copy(alpha = bg.dimAmount))
-                    )
+                Box(Modifier.fillMaxSize().background(brush)) {
+                    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = bg.dimAmount)))
                     if (showEditor) {
                         ThemeEditorScreen(
                             configManager = configManager,
@@ -69,7 +52,7 @@ class MainActivity : ComponentActivity() {
                         )
                     } else {
                         HomeScreen(
-                            config = config,
+                            configManager = configManager,
                             onOpenTheme = { showEditor = true }
                         )
                     }
