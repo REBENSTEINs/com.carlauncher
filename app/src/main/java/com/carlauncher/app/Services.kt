@@ -21,6 +21,7 @@ import android.os.Looper
 import android.service.notification.NotificationListenerService
 import androidx.compose.ui.graphics.asImageBitmap
 
+/** Serviciu în prim-plan care ține GPS-ul activ și când ești în aplicația de navigație. */
 class TrackerService : Service(), LocationListener {
     private var lm: LocationManager? = null
 
@@ -34,7 +35,7 @@ class TrackerService : Service(), LocationListener {
                 NotificationChannel("drive", "Calculator de bord", NotificationManager.IMPORTANCE_MIN)
             )
             val n = Notification.Builder(this, "drive")
-                .setContentTitle("Launcher Auto")
+                .setContentTitle("Car Launcher")
                 .setContentText("Înregistrez viteza și traseul")
                 .setSmallIcon(android.R.drawable.ic_menu_mylocation)
                 .setOngoing(true)
@@ -58,6 +59,7 @@ class TrackerService : Service(), LocationListener {
             Live.locationGranted = false
             stopSelf()
         } catch (e: Exception) {
+            // GPS indisponibil momentan
         }
     }
 
@@ -74,6 +76,7 @@ class TrackerService : Service(), LocationListener {
     }
 }
 
+/** Gol, dar necesar: dă launcherului dreptul să citească sesiunile media (titlu, copertă). */
 class MediaListenerService : NotificationListenerService()
 
 class MediaWatcher(private val ctx: Context) {
@@ -102,6 +105,7 @@ class MediaWatcher(private val ctx: Context) {
         } catch (e: SecurityException) {
             Live.mediaAccess = false
         } catch (e: Exception) {
+            // ignorat
         }
     }
 

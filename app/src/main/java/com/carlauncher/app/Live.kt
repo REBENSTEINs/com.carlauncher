@@ -22,6 +22,7 @@ object Live {
     private var prev: Location? = null
     private var lastSaveMs = 0L
 
+    // Condus
     var speedKmh by mutableFloatStateOf(0f)
     var heading by mutableFloatStateOf(0f)
     var headingAcc by mutableFloatStateOf(0f)
@@ -35,6 +36,7 @@ object Live {
     var lastFixMs = 0L
     var onRequestLocation: (() -> Unit)? = null
 
+    // Media
     var mediaAccess by mutableStateOf(false)
     var mediaTitle by mutableStateOf<String?>(null)
     var mediaArtist by mutableStateOf<String?>(null)

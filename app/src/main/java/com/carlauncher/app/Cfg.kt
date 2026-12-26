@@ -17,19 +17,21 @@ import java.io.File
 @Immutable
 data class ThemeConfig(
     val accent: Int = 0,
-    val customAccent: Int = 0,
-    val themeMode: Int = 0,
+    val customAccent: Int = 0, // 0 = nefolosit, altfel culoare ARGB
+    val themeMode: Int = 0, // 0 auto, 1 zi, 2 noapte
     val iconSize: Int = 88,
-    val glass: Float = 1f,
-    val outline: Float = 1f,
-    val radius: Int = 28,
+    val glass: Float = 1f, // opacitate panouri, 0..2
+    val outline: Float = 1f, // contur, 0..2
+    val radius: Int = 28, // rotunjire colțuri, dp
     val textScale: Float = 1f,
-    val font: Int = 0,
-    val bgMode: Int = 0,
+    val font: Int = 0, // 0 implicit, 1 serif, 2 monospace, 3 cursiv
+    val bgMode: Int = 0, // 0 degrade, 1 culoare, 2 imagine, 3 transparent
     val bgColor: Int = 0xFF0B0F14.toInt(),
     val bgImage: String = "",
     val bgDim: Float = 0.3f,
     val bgBlur: Int = 0,
+    val driveLockKmh: Int = 8,
+    val speedLimitKmh: Int = 0,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("accent", accent)
@@ -46,6 +48,8 @@ data class ThemeConfig(
         put("bgImage", bgImage)
         put("bgDim", bgDim.toDouble())
         put("bgBlur", bgBlur)
+        put("driveLockKmh", driveLockKmh)
+        put("speedLimitKmh", speedLimitKmh)
     }
 
     companion object {
@@ -66,6 +70,8 @@ data class ThemeConfig(
                 bgImage = o.optString("bgImage", ""),
                 bgDim = o.optDouble("bgDim", d.bgDim.toDouble()).toFloat().coerceIn(0f, 0.9f),
                 bgBlur = o.optInt("bgBlur", d.bgBlur).coerceIn(0, 25),
+                driveLockKmh = o.optInt("driveLockKmh", d.driveLockKmh).coerceIn(0, 80),
+                speedLimitKmh = o.optInt("speedLimitKmh", d.speedLimitKmh).coerceIn(0, 240),
             )
         }
     }
@@ -74,6 +80,7 @@ data class ThemeConfig(
 @Immutable
 data class Preset(val name: String, val theme: ThemeConfig)
 
+/** Configurația aplicației, salvată în config.json (scriere atomică). */
 object Cfg {
     var theme by mutableStateOf(ThemeConfig())
         private set
@@ -112,6 +119,7 @@ object Cfg {
             }
         }
         if (!loaded) {
+            // migrare din setările vechi
             val p = app.getSharedPreferences("launcher", Context.MODE_PRIVATE)
             theme = ThemeConfig(
                 accent = p.getInt("accent", 0).coerceIn(0, Accent.entries.size - 1),
@@ -139,6 +147,11 @@ object Cfg {
         handler.postDelayed(saver, 400L)
     }
 
+    fun reload(ctx: Context) {
+        file = null
+        init(ctx)
+    }
+
     fun writeNow() {
         val f = file ?: return
         try {
@@ -156,6 +169,8 @@ object Cfg {
             }
         } catch (_: Exception) { }
     }
+
+    // ---------- Presetări ----------
 
     fun savePreset(name: String) {
         val n = name.trim()
@@ -186,6 +201,8 @@ object Cfg {
         return true
     }
 
+    // ---------- Imagine de fundal ----------
+
     fun importImage(ctx: Context, uri: Uri) {
         val app = ctx.applicationContext
         Thread {
@@ -212,7 +229,9 @@ object Cfg {
                 update { copy(bgImage = dest.absolutePath, bgMode = 2) }
                 cleanupImages()
             } catch (e: Exception) {
+                // ignorat
             } catch (e: OutOfMemoryError) {
+                // imagine prea mare
             }
         }.start()
     }

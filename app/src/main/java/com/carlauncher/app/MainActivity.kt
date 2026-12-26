@@ -9,12 +9,14 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
@@ -99,9 +101,18 @@ class MainActivity : ComponentActivity() {
         Live.locationGranted = ok
         if (ok) startTracker()
     }
-
-    private val imagePicker = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        private val imagePicker = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) Cfg.importImage(applicationContext, uri)
+    }
+
+    private val exporter = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) Backup.writeTo(applicationContext, uri)
+    }
+
+    private val importer = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            Pages.notice = if (Backup.readFrom(applicationContext, uri)) "Backup restaurat" else "Backup invalid"
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -109,7 +120,11 @@ class MainActivity : ComponentActivity() {
         Cfg.init(applicationContext)
         Pages.init(applicationContext)
         Live.init(applicationContext)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         Cfg.onPickImage = { imagePicker.launch("image/*") }
+        Backup.onExport = { exporter.launch("launcher-auto-backup.json") }
+        Backup.onImport = { importer.launch(arrayOf("application/json", "*/*")) }
+        Park.init(applicationContext)
         media = MediaWatcher(this)
         Live.onRequestLocation = { requestLocation() }
         ContextCompat.registerReceiver(
@@ -155,6 +170,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         Cfg.onPickImage = null
+        Backup.onExport = null
+        Backup.onImport = null
         Live.onRequestLocation = null
         unregisterReceiver(pkgReceiver)
         super.onDestroy()
